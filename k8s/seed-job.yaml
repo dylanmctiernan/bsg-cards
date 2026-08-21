@@ -1,0 +1,26 @@
+# One-shot Job to load the design's starter content (10 cards + images, 3
+# locations, highlights, site settings) into a fresh deployment.
+#
+# WARNING: `pnpm seed` CLEARS existing cards/locations/media first. Run it once
+# on a new environment; do not re-run against a site Donna has edited.
+#
+#   kubectl apply -f k8s/seed-job.yaml
+#   kubectl -n bsg-cards logs -f job/bsg-cards-seed
+#   kubectl -n bsg-cards delete job bsg-cards-seed   # cleanup
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bsg-cards-seed
+  namespace: apps-production
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: REGISTRY/bsg-cards:latest
+          command: ["pnpm", "seed"]
+          envFrom:
+            - secretRef:
+                name: bsg-cards

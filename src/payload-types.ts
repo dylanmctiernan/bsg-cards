@@ -69,6 +69,9 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    cards: Card;
+    locations: Location;
+    submissions: Submission;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,17 +81,26 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    cards: CardsSelect<false> | CardsSelect<true>;
+    locations: LocationsSelect<false> | LocationsSelect<true>;
+    submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    'hero-fan': HeroFan;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'hero-fan': HeroFanSelect<false> | HeroFanSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -122,7 +134,7 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -147,8 +159,8 @@ export interface User {
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
+  id: number;
+  alt?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -160,13 +172,119 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * The cards shown on the site. Drag the "order" number to reorder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cards".
+ */
+export interface Card {
+  id: number;
+  /**
+   * The card title shown under the image, e.g. "Bee with a bouquet".
+   */
+  name: string;
+  /**
+   * URL for this card (e.g. /cards/bee-with-a-bouquet). Auto-filled from the name.
+   */
+  slug?: string | null;
+  /**
+   * A portrait (3:4) photo of the card works best.
+   */
+  image: number | Media;
+  /**
+   * Lower numbers appear first on the cards page.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Markets and shops shown in the "Out and about" section.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations".
+ */
+export interface Location {
+  id: number;
+  /**
+   * e.g. "Kingston Public Market".
+   */
+  name: string;
+  /**
+   * The address or a short "where to find it" line.
+   */
+  where?: string | null;
+  /**
+   * e.g. "Sat & Tue".
+   */
+  days?: string | null;
+  /**
+   * e.g. "8am – 4pm".
+   */
+  hours?: string | null;
+  /**
+   * e.g. "April through November · rain or shine".
+   */
+  season?: string | null;
+  /**
+   * An OpenStreetMap (or Google Maps) embed URL. On openstreetmap.org use Share → "HTML" and copy the iframe src.
+   */
+  mapEmbedUrl?: string | null;
+  /**
+   * A "Get directions" link, e.g. a Google Maps search URL.
+   */
+  directionsUrl?: string | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Messages sent through the contact form.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: number;
+  name: string;
+  email: string;
+  /**
+   * The occasion / who the card is for (optional).
+   */
+  occasion?: string | null;
+  message: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -183,20 +301,32 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'cards';
+        value: number | Card;
+      } | null)
+    | ({
+        relationTo: 'locations';
+        value: number | Location;
+      } | null)
+    | ({
+        relationTo: 'submissions';
+        value: number | Submission;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -206,10 +336,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -229,7 +359,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -274,6 +404,70 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cards_select".
+ */
+export interface CardsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  image?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations_select".
+ */
+export interface LocationsSelect<T extends boolean = true> {
+  name?: T;
+  where?: T;
+  days?: T;
+  hours?: T;
+  season?: T;
+  mapEmbedUrl?: T;
+  directionsUrl?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions_select".
+ */
+export interface SubmissionsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  occasion?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +508,103 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Small logo text in the header.
+   */
+  brandName?: string | null;
+  /**
+   * Big headline, first part.
+   */
+  heroTitle?: string | null;
+  /**
+   * Big headline, coloured second part.
+   */
+  heroTitleAccent?: string | null;
+  /**
+   * Shown as "Made with ♥ by …".
+   */
+  makerName?: string | null;
+  heroButtonLabel?: string | null;
+  aboutHeading?: string | null;
+  aboutBody?: string | null;
+  customHeading?: string | null;
+  /**
+   * Ends with a "send me a note" email link automatically.
+   */
+  customBody?: string | null;
+  locationsHeading?: string | null;
+  fairsTitle?: string | null;
+  fairsNote?: string | null;
+  contactHeading?: string | null;
+  email?: string | null;
+  instagramUrl?: string | null;
+  instagramHandle?: string | null;
+  footerLocation?: string | null;
+  footerSignoff?: string | null;
+  /**
+   * How wide the cards columns are.
+   */
+  density?: ('compact' | 'comfortable' | 'airy') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hero-fan".
+ */
+export interface HeroFan {
+  id: number;
+  /**
+   * The cards that fan out on the homepage. Pick a handful (5 looks best) and drag to set the fan order. Leave empty to auto-use the first few cards.
+   */
+  cards?: (number | Card)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  brandName?: T;
+  heroTitle?: T;
+  heroTitleAccent?: T;
+  makerName?: T;
+  heroButtonLabel?: T;
+  aboutHeading?: T;
+  aboutBody?: T;
+  customHeading?: T;
+  customBody?: T;
+  locationsHeading?: T;
+  fairsTitle?: T;
+  fairsNote?: T;
+  contactHeading?: T;
+  email?: T;
+  instagramUrl?: T;
+  instagramHandle?: T;
+  footerLocation?: T;
+  footerSignoff?: T;
+  density?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hero-fan_select".
+ */
+export interface HeroFanSelect<T extends boolean = true> {
+  cards?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

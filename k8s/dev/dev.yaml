@@ -1,0 +1,91 @@
+# Local dev stack for Tilt — namespace, throwaway Postgres, dev env, and the app.
+# Ephemeral by design (emptyDir): data resets if Postgres restarts. Dev only.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bsg-cards-dev
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bsg-cards-dev-env
+  namespace: bsg-cards-dev
+type: Opaque
+stringData:
+  DATABASE_URL: "postgres://postgres:postgres@postgres:5432/bsg-cards"
+  PAYLOAD_SECRET: "dev-only-not-a-real-secret"
+  # No S3 in dev — media falls back to on-disk storage in the pod.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: bsg-cards-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17
+          env:
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: POSTGRES_PASSWORD, value: postgres }
+            - { name: POSTGRES_DB, value: bsg-cards }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "postgres", "-d", "bsg-cards"] }
+            periodSeconds: 5
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: bsg-cards-dev
+spec:
+  selector: { app: postgres }
+  ports:
+    - { port: 5432, targetPort: 5432 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bsg-cards
+  namespace: bsg-cards-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: bsg-cards }
+  template:
+    metadata:
+      labels: { app: bsg-cards }
+    spec:
+      containers:
+        - name: web
+          image: bsg-cards-dev # replaced by Tilt's docker_build
+          envFrom:
+            - secretRef: { name: bsg-cards-dev-env }
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bsg-cards
+  namespace: bsg-cards-dev
+spec:
+  selector: { app: bsg-cards }
+  ports:
+    - { port: 3000, targetPort: 3000 }

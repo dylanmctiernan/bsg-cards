@@ -9,8 +9,18 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
-      required: true,
+      required: false,
     },
   ],
-  upload: true,
+  upload: {
+    // Faithful to the design: cards are shown small in the hero fan and larger
+    // in the gallery / lightbox. Generate matching sizes so we never ship the
+    // full-resolution original to the browser.
+    imageSizes: [
+      { name: 'thumbnail', width: 400, height: undefined, position: 'centre' },
+      { name: 'card', width: 800, height: undefined, position: 'centre' },
+    ],
+    focalPoint: false,
+    mimeTypes: ['image/*'],
+  },
 }

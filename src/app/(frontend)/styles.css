@@ -1,164 +1,179 @@
 :root {
-  --font-mono: 'Roboto Mono', monospace;
+  --font-caveat: 'Caveat', cursive;
+  --font-nunito: 'Nunito Sans', system-ui, sans-serif;
+  --ink: #2f2c28;
+  --paper: #fbfaf6;
+  --green: #3f7d6e;
+  --green-dark: #2c5d51;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  font-size: 18px;
-  line-height: 32px;
-
-  background: rgb(0, 0, 0);
-  -webkit-font-smoothing: antialiased;
+html,
+body {
+  margin: 0;
+  padding: 0;
 }
 
-html,
-body,
-#app {
-  height: 100%;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: system-ui;
-  font-size: 18px;
-  line-height: 32px;
-
-  margin: 0;
-  color: rgb(1000, 1000, 1000);
-
-  @media (max-width: 1024px) {
-    font-size: 15px;
-    line-height: 24px;
-  }
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-h1 {
-  margin: 40px 0;
-  font-size: 64px;
-  line-height: 70px;
-  font-weight: bold;
-
-  @media (max-width: 1024px) {
-    margin: 24px 0;
-    font-size: 42px;
-    line-height: 42px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 38px;
-    line-height: 38px;
-  }
-
-  @media (max-width: 400px) {
-    font-size: 32px;
-    line-height: 32px;
-  }
-}
-
-p {
-  margin: 24px 0;
-
-  @media (max-width: 1024px) {
-    margin: calc(var(--base) * 0.75) 0;
-  }
+  background: var(--paper);
+  overflow-x: hidden;
+  font-family: var(--font-nunito);
+  color: var(--ink);
 }
 
 a {
-  color: currentColor;
+  color: var(--green);
+  text-decoration: none;
+}
 
-  &:focus {
-    opacity: 0.8;
-    outline: none;
-  }
+a:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
 
-  &:active {
-    opacity: 0.7;
-    outline: none;
+@keyframes rollColor {
+  to {
+    stroke: #7b6fa8;
   }
 }
 
-svg {
-  vertical-align: middle;
+/* Hover affordances ported from the design's style-hover attributes. */
+.bsg-cta {
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.bsg-cta:hover {
+  box-shadow: 5px 5px 0 var(--green) !important;
+  transform: translate(-1px, -1px);
 }
 
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100vh;
-  padding: 45px;
-  max-width: 1024px;
-  margin: 0 auto;
-  overflow: hidden;
+.bsg-gallery-card-inner {
+  transition: transform 0.25s ease;
+  will-change: transform;
+  /* Promote to its own GPU layer so Safari doesn't repaint-flicker the top row. */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.bsg-gallery-card:hover .bsg-gallery-card-inner {
+  transform: rotate(0deg) translateY(-5px) translateZ(0) !important;
+}
 
-  @media (max-width: 400px) {
-    padding: 24px;
-  }
+/* Infinite touch carousel — hide the scrollbar, keep it swipeable */
+.bsg-carousel {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bsg-carousel::-webkit-scrollbar {
+  display: none;
+}
 
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
+/* Breadcrumb links */
+.bsg-crumb {
+  color: var(--green);
+  text-decoration: none;
+}
+.bsg-crumb:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
 
-    h1 {
-      text-align: center;
-    }
-  }
+/* Prev/next card-nav on the card page */
+.bsg-nav-card {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+.bsg-nav-card:hover {
+  border-color: var(--green) !important;
+  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.1);
+  transform: translateY(-1px);
+}
 
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+/* Gallery pagination */
+.bsg-page {
+  font-family: var(--font-caveat), 'Caveat', cursive;
+  font-size: 19px;
+  line-height: 1;
+  min-width: 40px;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid #ded7c9;
+  border-radius: 999px;
+  padding: 8px 14px 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.bsg-page:hover:not(:disabled) {
+  border-color: var(--green);
+}
+.bsg-page[data-active='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  cursor: default;
+}
+.bsg-page:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bsg-page:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
 
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
+/* Modal prev/next — minimal cream chevrons that match the modal's text controls */
+.bsg-modal-arrow {
+  background: transparent;
+  border: none;
+  color: #fbfaf6;
+  font-size: 44px;
+  line-height: 1;
+  padding: 6px 12px;
+  cursor: pointer;
+  opacity: 0.5;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.bsg-modal-arrow:hover {
+  opacity: 1;
+  transform: scale(1.12);
+}
+.bsg-modal-arrow:focus-visible {
+  outline: 2px solid #fbfaf6;
+  outline-offset: 3px;
+  opacity: 1;
+}
 
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
-  }
-
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
-  }
+/* Contact form */
+.bsg-field {
+  font-family: var(--font-nunito);
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid #ded7c9;
+  border-radius: 8px;
+  padding: 11px 14px;
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+.bsg-field:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.bsg-field::placeholder {
+  color: #a39b8e;
 }
