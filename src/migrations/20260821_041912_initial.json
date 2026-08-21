@@ -469,8 +469,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "category": {
-          "name": "category",
+        "slug": {
+          "name": "slug",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -504,6 +504,21 @@
         }
       },
       "indexes": {
+        "cards_slug_idx": {
+          "name": "cards_slug_idx",
+          "columns": [
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "cards_image_idx": {
           "name": "cards_image_idx",
           "columns": [
@@ -1512,7 +1527,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'open the gallery'"
+          "default": "'open the cards'"
         },
         "about_heading": {
           "name": "about_heading",
@@ -1634,8 +1649,39 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.site_settings_rels": {
-      "name": "site_settings_rels",
+    "public.hero_fan": {
+      "name": "hero_fan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hero_fan_rels": {
+      "name": "hero_fan_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -1670,8 +1716,8 @@
         }
       },
       "indexes": {
-        "site_settings_rels_order_idx": {
-          "name": "site_settings_rels_order_idx",
+        "hero_fan_rels_order_idx": {
+          "name": "hero_fan_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -1685,8 +1731,8 @@
           "method": "btree",
           "with": {}
         },
-        "site_settings_rels_parent_idx": {
-          "name": "site_settings_rels_parent_idx",
+        "hero_fan_rels_parent_idx": {
+          "name": "hero_fan_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -1700,8 +1746,8 @@
           "method": "btree",
           "with": {}
         },
-        "site_settings_rels_path_idx": {
-          "name": "site_settings_rels_path_idx",
+        "hero_fan_rels_path_idx": {
+          "name": "hero_fan_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -1715,8 +1761,8 @@
           "method": "btree",
           "with": {}
         },
-        "site_settings_rels_cards_id_idx": {
-          "name": "site_settings_rels_cards_id_idx",
+        "hero_fan_rels_cards_id_idx": {
+          "name": "hero_fan_rels_cards_id_idx",
           "columns": [
             {
               "expression": "cards_id",
@@ -1732,10 +1778,10 @@
         }
       },
       "foreignKeys": {
-        "site_settings_rels_parent_fk": {
-          "name": "site_settings_rels_parent_fk",
-          "tableFrom": "site_settings_rels",
-          "tableTo": "site_settings",
+        "hero_fan_rels_parent_fk": {
+          "name": "hero_fan_rels_parent_fk",
+          "tableFrom": "hero_fan_rels",
+          "tableTo": "hero_fan",
           "columnsFrom": [
             "parent_id"
           ],
@@ -1745,9 +1791,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "site_settings_rels_cards_fk": {
-          "name": "site_settings_rels_cards_fk",
-          "tableFrom": "site_settings_rels",
+        "hero_fan_rels_cards_fk": {
+          "name": "hero_fan_rels_cards_fk",
+          "tableFrom": "hero_fan_rels",
           "tableTo": "cards",
           "columnsFrom": [
             "cards_id"
@@ -1787,6 +1833,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "a2e96937-32be-4e7f-84c5-227196996981",
+  "id": "217f8e8e-b9ee-44e8-bc00-6b2d5e90096f",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

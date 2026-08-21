@@ -64,6 +64,13 @@ spec:
     metadata:
       labels: { app: bsg-cards }
     spec:
+      # nextjs user is uid/gid 1001; fsGroup makes the media emptyDir group-writable
+      # so on-disk uploads (mounted at /app/media) work without S3.
+      securityContext:
+        fsGroup: 1001
+      volumes:
+        - name: media
+          emptyDir: {}
       initContainers:
         - name: wait-for-db
           image: busybox:1.36
@@ -80,6 +87,9 @@ spec:
             - containerPort: 3000
           envFrom:
             - secretRef: { name: bsg-cards-demo-env }
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
           readinessProbe:
             httpGet: { path: /, port: 3000 }
             initialDelaySeconds: 10

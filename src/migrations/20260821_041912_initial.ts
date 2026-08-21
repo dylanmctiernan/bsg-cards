@@ -55,7 +55,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "cards" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"name" varchar NOT NULL,
-  	"category" varchar,
+  	"slug" varchar,
   	"image_id" integer NOT NULL,
   	"order" numeric DEFAULT 0,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -141,7 +141,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"hero_title" varchar DEFAULT 'BsG',
   	"hero_title_accent" varchar DEFAULT 'Cards',
   	"maker_name" varchar DEFAULT 'Donna',
-  	"hero_button_label" varchar DEFAULT 'open the gallery',
+  	"hero_button_label" varchar DEFAULT 'open the cards',
   	"about_heading" varchar DEFAULT 'About',
   	"about_body" varchar DEFAULT 'Homemade cards at the kitchen table with ink and watercolour, no two of them quite the same',
   	"custom_heading" varchar DEFAULT 'Custom orders',
@@ -160,7 +160,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone
   );
   
-  CREATE TABLE "site_settings_rels" (
+  CREATE TABLE "hero_fan" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "hero_fan_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" integer NOT NULL,
@@ -178,8 +184,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_submissions_fk" FOREIGN KEY ("submissions_id") REFERENCES "public"."submissions"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "site_settings_rels" ADD CONSTRAINT "site_settings_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."site_settings"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "site_settings_rels" ADD CONSTRAINT "site_settings_rels_cards_fk" FOREIGN KEY ("cards_id") REFERENCES "public"."cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hero_fan_rels" ADD CONSTRAINT "hero_fan_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."hero_fan"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "hero_fan_rels" ADD CONSTRAINT "hero_fan_rels_cards_fk" FOREIGN KEY ("cards_id") REFERENCES "public"."cards"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "users_sessions_order_idx" ON "users_sessions" USING btree ("_order");
   CREATE INDEX "users_sessions_parent_id_idx" ON "users_sessions" USING btree ("_parent_id");
   CREATE INDEX "users_updated_at_idx" ON "users" USING btree ("updated_at");
@@ -190,6 +196,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "media_filename_idx" ON "media" USING btree ("filename");
   CREATE INDEX "media_sizes_thumbnail_sizes_thumbnail_filename_idx" ON "media" USING btree ("sizes_thumbnail_filename");
   CREATE INDEX "media_sizes_card_sizes_card_filename_idx" ON "media" USING btree ("sizes_card_filename");
+  CREATE UNIQUE INDEX "cards_slug_idx" ON "cards" USING btree ("slug");
   CREATE INDEX "cards_image_idx" ON "cards" USING btree ("image_id");
   CREATE INDEX "cards_updated_at_idx" ON "cards" USING btree ("updated_at");
   CREATE INDEX "cards_created_at_idx" ON "cards" USING btree ("created_at");
@@ -218,10 +225,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_preferences_rels_users_id_idx" ON "payload_preferences_rels" USING btree ("users_id");
   CREATE INDEX "payload_migrations_updated_at_idx" ON "payload_migrations" USING btree ("updated_at");
   CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
-  CREATE INDEX "site_settings_rels_order_idx" ON "site_settings_rels" USING btree ("order");
-  CREATE INDEX "site_settings_rels_parent_idx" ON "site_settings_rels" USING btree ("parent_id");
-  CREATE INDEX "site_settings_rels_path_idx" ON "site_settings_rels" USING btree ("path");
-  CREATE INDEX "site_settings_rels_cards_id_idx" ON "site_settings_rels" USING btree ("cards_id");`)
+  CREATE INDEX "hero_fan_rels_order_idx" ON "hero_fan_rels" USING btree ("order");
+  CREATE INDEX "hero_fan_rels_parent_idx" ON "hero_fan_rels" USING btree ("parent_id");
+  CREATE INDEX "hero_fan_rels_path_idx" ON "hero_fan_rels" USING btree ("path");
+  CREATE INDEX "hero_fan_rels_cards_id_idx" ON "hero_fan_rels" USING btree ("cards_id");`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -239,6 +246,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload_preferences_rels" CASCADE;
   DROP TABLE "payload_migrations" CASCADE;
   DROP TABLE "site_settings" CASCADE;
-  DROP TABLE "site_settings_rels" CASCADE;
+  DROP TABLE "hero_fan" CASCADE;
+  DROP TABLE "hero_fan_rels" CASCADE;
   DROP TYPE "public"."enum_site_settings_density";`)
 }
