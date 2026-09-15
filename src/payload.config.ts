@@ -26,26 +26,30 @@ const s3Enabled = Boolean(process.env.S3_BUCKET && process.env.S3_ENDPOINT)
 // apps, so its media lives under a per-app prefix (e.g. "bsg-cards").
 const s3Prefix = process.env.S3_PREFIX || ''
 
-const storagePlugins = s3Enabled
-  ? [
-      s3Storage({
-        collections: {
-          media: s3Prefix ? { prefix: s3Prefix } : true,
-        },
-        bucket: process.env.S3_BUCKET as string,
-        config: {
-          endpoint: process.env.S3_ENDPOINT,
-          region: process.env.S3_REGION || 'us-east-1',
-          // Path-style is required by MinIO and most self-hosted S3 gateways.
-          forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
-          credentials: {
-            accessKeyId: process.env.S3_ACCESS_KEY_ID as string,
-            secretAccessKey: process.env.S3_SECRET_ACCESS_KEY as string,
-          },
-        },
-      }),
-    ]
-  : []
+// The plugin is ALWAYS registered (alwaysInsertFields keeps the schema —
+// e.g. media.prefix — identical whether S3 is on or off, so migrations
+// generated locally match production). `enabled` only toggles the adapter:
+// off → uploads stay on local disk.
+const storagePlugins = [
+  s3Storage({
+    enabled: s3Enabled,
+    alwaysInsertFields: true,
+    collections: {
+      media: s3Prefix ? { prefix: s3Prefix } : true,
+    },
+    bucket: process.env.S3_BUCKET || '',
+    config: {
+      endpoint: process.env.S3_ENDPOINT,
+      region: process.env.S3_REGION || 'us-east-1',
+      // Path-style is required by MinIO and most self-hosted S3 gateways.
+      forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+      },
+    },
+  }),
+]
 
 export default buildConfig({
   // When the public origin is known (prod), pin CSRF checks and generated URLs
