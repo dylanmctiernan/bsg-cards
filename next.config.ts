@@ -7,6 +7,17 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        // Canonical host: www → apex.
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.bsg.cards' }],
+        destination: 'https://bsg.cards/:path*',
+        permanent: true,
+      },
+    ]
+  },
   images: {
     localPatterns: [
       {
