@@ -3,6 +3,12 @@
 This project uses the Payload CMS skill at `.claude/skills/payload/`.
 Start with `.claude/skills/payload/SKILL.md` for a quick reference, then see `.claude/skills/payload/reference/` for detailed docs.
 
+# Documented Solutions
+
+`docs/solutions/` — documented solutions to past problems (bugs, best practices,
+workflow patterns), organized by category with YAML frontmatter (`module`, `tags`,
+`problem_type`). Relevant when implementing or debugging in documented areas.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
