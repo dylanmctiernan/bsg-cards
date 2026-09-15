@@ -48,6 +48,11 @@ const storagePlugins = s3Enabled
   : []
 
 export default buildConfig({
+  // When the public origin is known (prod), pin CSRF checks and generated URLs
+  // to it — with an empty csrf list the auth cookie is accepted from any
+  // Origin, leaving SameSite=Lax as the only cross-site defense.
+  serverURL: process.env.SERVER_URL,
+  csrf: process.env.SERVER_URL ? [process.env.SERVER_URL] : undefined,
   admin: {
     user: Users.slug,
     importMap: {

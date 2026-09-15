@@ -157,6 +157,45 @@ async function clearCollection(
 async function seed() {
   const payload = await getPayload({ config: await config })
 
+  // Ensure the admin account exists BEFORE anything else. Account creation is
+  // structurally disabled everywhere else (Users beforeValidate hook — even the
+  // /admin create-first-user flow is blocked); this seed, flagged with
+  // context.seedBootstrap, is the only sanctioned path.
+  const adminEmail = process.env.ADMIN_EMAIL
+  const { totalDocs: userCount } = await payload.count({ collection: 'users' })
+  if (userCount === 0) {
+    const password = process.env.ADMIN_PASSWORD
+    if (adminEmail && password) {
+      await payload.create({
+        collection: 'users',
+        data: { email: adminEmail, password },
+        context: { seedBootstrap: true },
+      })
+      console.log(`Created admin user ${adminEmail}`)
+    } else if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'No users exist and ADMIN_EMAIL / ADMIN_PASSWORD are not set — stopping so the site is not left without an admin account. Set both and re-run the seed.',
+      )
+    } else {
+      console.warn(
+        '⚠ No users exist — set ADMIN_EMAIL / ADMIN_PASSWORD and re-run the seed (account creation via /admin is disabled).',
+      )
+    }
+  } else if (adminEmail) {
+    // Lost-race detection: users exist but none is the expected admin —
+    // someone else may have claimed the site before this seed ran. Refuse to
+    // seed content on top of an unknown account.
+    const { totalDocs: adminExists } = await payload.count({
+      collection: 'users',
+      where: { email: { equals: adminEmail } },
+    })
+    if (adminExists === 0) {
+      throw new Error(
+        `${userCount} user(s) exist but none matches ADMIN_EMAIL (${adminEmail}) — inspect the users table before seeding.`,
+      )
+    }
+  }
+
   console.log('Clearing existing content…')
   await clearCollection(payload, 'cards')
   await clearCollection(payload, 'locations')

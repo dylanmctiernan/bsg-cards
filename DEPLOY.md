@@ -16,8 +16,20 @@ fly secrets set \
   S3_BUCKET='...' \
   S3_ENDPOINT='https://...' \
   S3_ACCESS_KEY_ID='...' \
-  S3_SECRET_ACCESS_KEY='...'
+  S3_SECRET_ACCESS_KEY='...' \
+  SERVER_URL='https://bsg-cards.fly.dev' \
+  ADMIN_EMAIL='donna@example.com' \
+  ADMIN_PASSWORD='a-long-random-password'
 ```
+
+`SERVER_URL` is the public origin (update it when a custom domain lands) —
+it pins Payload's CSRF allowlist and generated URLs.
+
+`ADMIN_EMAIL`/`ADMIN_PASSWORD` are read by the seed to create the admin
+account (account creation is disabled everywhere else, including the /admin
+first-user screen — the seed is the only path). After seeding: **log in at
+`/admin` and change the password** (unsetting the secret does not rotate it),
+then remove them: `fly secrets unset ADMIN_EMAIL ADMIN_PASSWORD`.
 
 Optional env (set alongside the secrets if needed):
 
@@ -46,8 +58,11 @@ the new version takes traffic.
 fly ssh console -C "pnpm seed"
 ```
 
-Recreates the 10 cards, locations, and site settings. Destructive — it clears
-existing content, so never run it against a database Donna has edited.
+Creates the admin user (from `ADMIN_EMAIL`/`ADMIN_PASSWORD`) and the 10 cards,
+locations, and site settings. **Run this immediately after the first deploy** —
+until a user exists, `/admin` offers a create-first-user screen to anyone who
+finds it. Destructive — it clears existing content, so never run it against a
+database Donna has edited.
 
 ## Day-2
 
