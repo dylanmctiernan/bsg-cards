@@ -1,0 +1,30 @@
+# Fly.io config for BsG Cards (Payload + Next.js).
+# First-time setup + the full secrets list: see DEPLOY.md.
+
+app = 'bsg-cards'
+primary_region = 'yyz' # Toronto — closest to Kingston, ON
+
+[deploy]
+  # Migrations run on a temporary machine BEFORE the new version goes live;
+  # a failed migration fails the deploy instead of crash-looping the app.
+  release_command = 'pnpm payload migrate'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  # Keep one machine warm — no cold start for visitors.
+  min_machines_running = 1
+  processes = ['app']
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '20s'
+    method = 'GET'
+    path = '/'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '1gb'
