@@ -153,6 +153,7 @@ Audit checklist for taking any Payload project to production:
 
 ## Related Issues
 
-- `DEPLOY.md` (repo root) — the Fly.io runbook this feeds into.
+- `DEPLOY.md` (repo root) — the Fly.io runbook this feeds into. Note: migrations now run automatically via `fly.toml`'s `release_command` (see [[fly-release-command-pnpm-eacces]]); the manual `fly ssh console -C "pnpm seed"` step here is still required for the one-time admin/content seed.
+- [[payload-storage-s3-schema-drift-media-prefix]] — also edits `src/payload.config.ts` (S3 plugin registration); this doc edits it for `serverURL`/`csrf`/cookie hardening. A future editor of that file should see both.
 - Superseded direction: the platform-era plan (`~/Desktop/softbricks-platform-plan.md`, Aug 2026) had bsg-cards using SSO-only auth via Rauthy OIDC with `auth: { disableLocalStrategy: true }` and admin pre-provisioning in the IdP. (session history) That remains the right shape if the multi-app platform materializes — this doc's local-auth lockdown is the standalone-deployment equivalent.
-- No related docs in `docs/solutions/` (this is the first entry) and no GitHub issue tracker on this repo.
+- No GitHub issue tracker on this repo.
