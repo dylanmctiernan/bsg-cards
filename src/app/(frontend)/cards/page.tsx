@@ -19,7 +19,7 @@ export default async function GalleryPage() {
   const { cards, settings } = await loadSiteData()
 
   return (
-    <main style={{ minHeight: '100vh', color: '#2f2c28', position: 'relative', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', color: '#2f2c28', position: 'relative', overflowX: 'hidden' }}>
       <BrushBackground />
       <header
         style={{
@@ -37,19 +37,21 @@ export default async function GalleryPage() {
         </Link>
       </header>
 
-      <section style={{ maxWidth: 1380, margin: '0 auto', padding: 'clamp(24px,4vw,48px) clamp(20px,5vw,72px) clamp(48px,8vw,88px)' }}>
-        <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Cards' }]} />
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 'clamp(20px,3vw,32px)' }}>
-          <h1 style={{ fontFamily: CURSIVE, fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', lineHeight: 1, margin: 0 }}>
-            Cards
-          </h1>
-          <span style={{ fontSize: 14, color: '#9a938a' }}>{cards.length} originals</span>
-        </div>
+      <main id="main-content" tabIndex={-1} style={{ outline: 'none', display: 'block' }}>
+        <section style={{ maxWidth: 1380, margin: '0 auto', padding: 'clamp(24px,4vw,48px) clamp(20px,5vw,72px) clamp(48px,8vw,88px)' }}>
+          <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Cards' }]} />
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 'clamp(20px,3vw,32px)' }}>
+            <h1 style={{ fontFamily: CURSIVE, fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', lineHeight: 1, margin: 0 }}>
+              Cards
+            </h1>
+            <span style={{ fontSize: 14, color: '#6b665e' }}>{cards.length} originals</span>
+          </div>
 
-        <GalleryView cards={cards} />
-      </section>
+          <GalleryView cards={cards} />
+        </section>
+      </main>
 
       <SiteFooter settings={settings} />
-    </main>
+    </div>
   )
 }

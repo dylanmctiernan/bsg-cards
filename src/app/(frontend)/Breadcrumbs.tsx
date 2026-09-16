@@ -35,7 +35,7 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
                 ) : (
                   <span
                     aria-current={last ? 'page' : undefined}
-                    style={{ color: last ? '#2f2c28' : '#8b857b' }}
+                    style={{ color: last ? '#2f2c28' : '#6b665e' }}
                   >
                     {c.label}
                   </span>

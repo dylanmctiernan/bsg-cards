@@ -30,7 +30,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
   const next = cards[(i + 1) % cards.length]
 
   return (
-    <main style={{ minHeight: '100vh', color: '#2f2c28', position: 'relative', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', color: '#2f2c28', position: 'relative', overflowX: 'hidden' }}>
       <BrushBackground />
       <header
         style={{
@@ -48,6 +48,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
         </Link>
       </header>
 
+      <main id="main-content" tabIndex={-1} style={{ outline: 'none', display: 'block' }}>
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 'clamp(20px,4vw,40px) clamp(20px,5vw,72px) 0' }}>
         <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Cards', href: '/cards' }, { label: card.name }]} />
       </div>
@@ -104,7 +105,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
                 style={{ width: 46, height: 58, objectFit: 'cover', flexShrink: 0, borderRadius: 4, boxShadow: '0 1px 3px rgba(60,50,35,.15)' }}
               />
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: reverse ? 'right' : 'left' }}>
-                <small style={{ fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase', color: '#9a938a' }}>{label}</small>
+                <small style={{ fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase', color: '#6b665e' }}>{label}</small>
                 <span style={{ fontFamily: CURSIVE, fontSize: 18, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {c.name}
                 </span>
@@ -113,8 +114,9 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
           ))}
         </nav>
       </section>
+      </main>
 
       <SiteFooter settings={settings} />
-    </main>
+    </div>
   )
 }

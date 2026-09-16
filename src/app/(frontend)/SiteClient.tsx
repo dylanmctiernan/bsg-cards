@@ -226,6 +226,11 @@ export function SiteClient({
       {/* Header */}
       <header
         ref={headerRef}
+        // Reveal the scroll-hidden header when a keyboard user tabs into it, so
+        // focus never lands on off-screen links (WCAG 2.4.7).
+        onFocus={() => {
+          if (headerRef.current) headerRef.current.style.transform = 'none'
+        }}
         style={{
           position: 'fixed',
           top: 0,
@@ -263,22 +268,24 @@ export function SiteClient({
               e.preventDefault()
               openGallery()
             }}
+            className="bsg-navlink"
             style={{ color: '#6b665e' }}
           >
             Cards
           </a>
-          <a href="#about" style={{ color: '#6b665e' }}>
+          <a href="#about" className="bsg-navlink" style={{ color: '#6b665e' }}>
             About
           </a>
-          <a href="#find" style={{ color: '#6b665e' }}>
+          <a href="#find" className="bsg-navlink" style={{ color: '#6b665e' }}>
             Out and about
           </a>
-          <a href="#contact" style={{ color: '#6b665e' }}>
+          <a href="#contact" className="bsg-navlink" style={{ color: '#6b665e' }}>
             Send a note
           </a>
         </nav>
       </header>
 
+      <main id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
       {/* Hero */}
       <section
         id="top"
@@ -337,11 +344,11 @@ export function SiteClient({
                 style={{ position: 'relative', width: '100%', height: 420 }}
               >
                 {fanCards.map((c, i) => (
-                  <figure
+                  <button
                     key={c.id}
+                    type="button"
                     onClick={() => openCard(c.slug)}
-                    role="button"
-                    aria-label={c.name}
+                    aria-label={`View card: ${c.name}`}
                     style={{
                       position: 'absolute',
                       left: '50%',
@@ -349,6 +356,7 @@ export function SiteClient({
                       margin: 0,
                       background: '#fff',
                       padding: 8,
+                      border: 'none',
                       boxSizing: 'border-box',
                       boxShadow: '0 3px 8px rgba(60,50,35,.16),0 18px 40px rgba(60,50,35,.15)',
                       cursor: 'zoom-in',
@@ -361,10 +369,10 @@ export function SiteClient({
                       alt={c.name}
                       style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', display: 'block' }}
                     />
-                  </figure>
+                  </button>
                 ))}
               </div>
-              <p style={{ margin: '18px 0 0', textAlign: 'center', fontFamily: CURSIVE, fontSize: 20, color: '#a39b8e' }}>
+              <p style={{ margin: '18px 0 0', textAlign: 'center', fontFamily: CURSIVE, fontSize: 20, color: '#6b665e' }}>
                 have a look
               </p>
             </>
@@ -376,21 +384,27 @@ export function SiteClient({
       {!hasFan && (
         <section style={{ position: 'relative', zIndex: 1, padding: '0 0 clamp(28px,6vw,44px)' }}>
           <InfiniteCarousel cards={cards} onOpen={openCard} />
-          <div
+          <button
+            type="button"
             onClick={openGallery}
-            role="button"
+            aria-label={`Open the cards — ${countLabel}`}
             style={{
+              display: 'block',
+              width: 'calc(100% - 2 * clamp(20px,5vw,72px))',
               margin: '0 clamp(20px,5vw,72px)',
               border: '2px dashed #d9d2c2',
               borderRadius: 6,
               padding: 22,
               textAlign: 'center',
+              background: 'transparent',
               cursor: 'pointer',
+              color: 'inherit',
+              fontFamily: 'inherit',
             }}
           >
-            <div style={{ fontFamily: CURSIVE, fontSize: 38, lineHeight: 1 }}>Cards</div>
-            <div style={{ fontSize: 14, color: '#8b857b', marginTop: 6 }}>{countLabel} →</div>
-          </div>
+            <span style={{ display: 'block', fontFamily: CURSIVE, fontSize: 38, lineHeight: 1 }}>Cards</span>
+            <span style={{ display: 'block', fontSize: 14, color: '#6b665e', marginTop: 6 }}>{countLabel} →</span>
+          </button>
         </section>
       )}
 
@@ -498,14 +512,14 @@ export function SiteClient({
                 <h3 style={{ fontFamily: CURSIVE, fontWeight: 600, fontSize: 'clamp(28px,6vw,31px)', lineHeight: 1, margin: 0 }}>
                   {s.name}
                 </h3>
-                <div style={{ fontSize: 14, color: '#8b857b' }}>{s.where}</div>
+                <div style={{ fontSize: 14, color: '#6b665e' }}>{s.where}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 11, flexWrap: 'wrap', marginTop: 4 }}>
                   <span style={{ fontFamily: CURSIVE, fontSize: 'clamp(26px,5.5vw,29px)', lineHeight: 1, color: '#3f7d6e' }}>
                     {s.days}
                   </span>
                   <span style={{ fontSize: 16, fontWeight: 600 }}>{s.hours}</span>
                 </div>
-                <div style={{ fontSize: 13, color: '#8b857b' }}>{s.season}</div>
+                <div style={{ fontSize: 13, color: '#6b665e' }}>{s.season}</div>
                 {s.dir && (
                   <a
                     href={s.dir}
@@ -537,13 +551,15 @@ export function SiteClient({
             <div style={{ fontFamily: CURSIVE, fontSize: 'clamp(28px,6vw,31px)', lineHeight: 1, marginBottom: 6 }}>
               {settings.fairsTitle}
             </div>
-            <div style={{ fontSize: 15, color: '#7c766c' }}>{settings.fairsNote}</div>
+            <div style={{ fontSize: 15, color: '#6b665e' }}>{settings.fairsNote}</div>
           </div>
           <a href={settings.instagramUrl} target="_blank" rel="noopener" style={{ fontSize: 15 }}>
             Dates on Instagram ↗
           </a>
         </div>
       </section>
+
+      </main>
 
       {/* Footer / contact — shared across every page */}
       <SiteFooter settings={settings} />

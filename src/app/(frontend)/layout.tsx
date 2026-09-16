@@ -45,6 +45,9 @@ export default async function RootLayout(props: {
     <html lang="en" className={`${caveat.variable} ${nunito.variable}`}>
       <body>
         <script dangerouslySetInnerHTML={{ __html: SUPPRESS_EXTENSION_NOISE }} />
+        <a href="#main-content" className="bsg-skip">
+          Skip to content
+        </a>
         {children}
         {modal}
       </body>

@@ -61,6 +61,11 @@ export function InfiniteCarousel({
   }, [cards.length])
 
   const loop = Array.from({ length: COPIES }, () => cards).flat()
+  // The deck is repeated COPIES times for the infinite scroll effect. Only the
+  // middle copy is exposed to keyboard/AT — the visual clones are hidden so
+  // screen readers and Tab don't hit every card COPIES times.
+  const canonicalStart = cards.length * Math.floor(COPIES / 2)
+  const canonicalEnd = canonicalStart + cards.length
 
   return (
     <div
@@ -74,30 +79,36 @@ export function InfiniteCarousel({
         padding: '8px clamp(20px,5vw,72px) 18px',
       }}
     >
-      {loop.map((c, i) => (
-        <figure
-          key={`${c.id}-${i}`}
-          onClick={() => onOpen(c.slug)}
-          role="button"
-          aria-label={c.name}
-          style={{
-            flex: '0 0 auto',
-            width: 'min(62vw,240px)',
-            margin: 0,
-            background: '#fff',
-            padding: 8,
-            boxSizing: 'border-box',
-            boxShadow: '0 2px 5px rgba(60,50,35,.14),0 12px 26px rgba(60,50,35,.12)',
-            cursor: 'pointer',
-          }}
-        >
-          <img
-            src={c.thumb}
-            alt={c.name}
-            style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', display: 'block' }}
-          />
-        </figure>
-      ))}
+      {loop.map((c, i) => {
+        const canonical = i >= canonicalStart && i < canonicalEnd
+        return (
+          <button
+            key={`${c.id}-${i}`}
+            type="button"
+            onClick={() => onOpen(c.slug)}
+            aria-label={canonical ? `View card: ${c.name}` : undefined}
+            aria-hidden={canonical ? undefined : true}
+            tabIndex={canonical ? undefined : -1}
+            style={{
+              flex: '0 0 auto',
+              width: 'min(62vw,240px)',
+              margin: 0,
+              background: '#fff',
+              padding: 8,
+              border: 'none',
+              boxSizing: 'border-box',
+              boxShadow: '0 2px 5px rgba(60,50,35,.14),0 12px 26px rgba(60,50,35,.12)',
+              cursor: 'pointer',
+            }}
+          >
+            <img
+              src={c.thumb}
+              alt={canonical ? c.name : ''}
+              style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', display: 'block' }}
+            />
+          </button>
+        )
+      })}
     </div>
   )
 }

@@ -27,7 +27,10 @@ export function GalleryView({ cards }: { cards: CardView[] }) {
 
   const goToPage = useCallback((p: number) => {
     setPage(p)
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (typeof window !== 'undefined') {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    }
   }, [])
 
   return (
@@ -87,7 +90,7 @@ export function GalleryView({ cards }: { cards: CardView[] }) {
           </button>
           {pageList(current, pageCount).map((p, idx) =>
             p === '…' ? (
-              <span key={`e${idx}`} style={{ color: '#a39b8e', padding: '0 2px' }}>
+              <span key={`e${idx}`} aria-hidden="true" style={{ color: '#6b665e', padding: '0 2px' }}>
                 …
               </span>
             ) : (

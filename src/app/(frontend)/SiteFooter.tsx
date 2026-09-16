@@ -141,6 +141,8 @@ function ContactForm({ email }: { email: string }) {
   if (status === 'sent') {
     return (
       <div
+        role="status"
+        aria-live="polite"
         style={{
           marginTop: 8,
           border: '2px dashed #cdd8c6',
@@ -158,13 +160,17 @@ function ContactForm({ email }: { email: string }) {
   return (
     <form onSubmit={onSubmit} style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 460 }}>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <input name="name" required placeholder="Your name" className="bsg-field" style={{ flex: '1 1 160px' }} />
-        <input name="email" type="email" required placeholder="Your email" className="bsg-field" style={{ flex: '1 1 160px' }} />
+        <label className="bsg-sr-only" htmlFor="cf-name">Your name</label>
+        <input id="cf-name" name="name" required placeholder="Your name" autoComplete="name" className="bsg-field" style={{ flex: '1 1 160px' }} />
+        <label className="bsg-sr-only" htmlFor="cf-email">Your email</label>
+        <input id="cf-email" name="email" type="email" required placeholder="Your email" autoComplete="email" className="bsg-field" style={{ flex: '1 1 160px' }} />
       </div>
-      <input name="occasion" placeholder="Occasion / who it's for (optional)" className="bsg-field" />
-      <textarea name="message" required placeholder="Your note…" rows={4} className="bsg-field" style={{ resize: 'vertical' }} />
+      <label className="bsg-sr-only" htmlFor="cf-occasion">Occasion or who it&apos;s for (optional)</label>
+      <input id="cf-occasion" name="occasion" placeholder="Occasion / who it's for (optional)" className="bsg-field" />
+      <label className="bsg-sr-only" htmlFor="cf-message">Your note</label>
+      <textarea id="cf-message" name="message" required placeholder="Your note…" rows={4} className="bsg-field" style={{ resize: 'vertical' }} />
       {status === 'error' && (
-        <div style={{ fontSize: 14, color: '#b4657e' }}>
+        <div role="alert" style={{ fontSize: 14, color: '#9e4a64' }}>
           Something went wrong — you can also email <a href={`mailto:${email}`}>{email}</a>.
         </div>
       )}
