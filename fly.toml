@@ -7,7 +7,11 @@ primary_region = 'yyz' # Toronto — closest to Kingston, ON
 [deploy]
   # Migrations run on a temporary machine BEFORE the new version goes live;
   # a failed migration fails the deploy instead of crash-looping the app.
-  release_command = 'pnpm payload migrate'
+  # Invoke the Payload binary directly (not `pnpm payload`) so pnpm's pre-run
+  # dependency check never fires — in the pruned, non-root prod image it tries
+  # to auto-install into root-owned /app and dies with EACCES. NODE_OPTIONS is
+  # already set in the image env.
+  release_command = 'node_modules/.bin/payload migrate'
 
 [http_service]
   internal_port = 3000
