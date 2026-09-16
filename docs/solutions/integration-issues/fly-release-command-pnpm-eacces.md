@@ -50,20 +50,20 @@ The Fly.io `release_command` (`pnpm payload migrate`) failed the deploy with an 
 
 ## Solution
 
-Disable pnpm's pre-run dependency verification in the image (`.npmrc`):
+**Don't route the command through pnpm at all — invoke the binary directly** so the pre-run check never runs (`fly.toml`):
 
-```ini
-legacy-peer-deps=true
-# The production image installs prod-only deps (pnpm install --prod) and runs as
-# a non-root user against a root-owned /app. pnpm's default pre-run dep check
-# would see the pruned node_modules as "out of sync", try to auto-install, and
-# fail with EACCES. Disable it — the image is built with exactly the deps it needs.
-verify-deps-before-run=false
+```toml
+[deploy]
+  # NOT `pnpm payload migrate` — the binary directly, so pnpm's pre-run dep
+  # check never fires. NODE_OPTIONS is already set in the image env.
+  release_command = 'node_modules/.bin/payload migrate'
 ```
 
-`.npmrc` is copied into every Docker stage, so the setting applies to the release machine and to any `pnpm`-invoked runtime command (e.g. `pnpm seed` via `fly ssh console`). The runtime CMD already bypasses pnpm (`node_modules/.bin/next start`), so only the pnpm-invoked commands needed this.
+**What did NOT reliably work:** setting `verify-deps-before-run=false` in `.npmrc`. It appeared to fix it once (one green CI deploy) but the check fired again on the next deploy with the identical image — the flag did not deterministically suppress pnpm's `runDepsStatusCheck` on the release machine. Manual/one-off success is not proof; only bypassing pnpm was deterministic. (Keeping the `.npmrc` flag is harmless defense-in-depth, but the binary invocation is the actual fix.)
 
-Verified: the next push deployed green end-to-end via CI — `release_command` (`pnpm payload migrate`) ran, machines rolled, and the live site + admin stayed healthy.
+Apply the same pattern to any other pnpm-invoked container command that hits this — e.g. seeding: `node_modules/.bin/payload` … or run the seed script with `node`/`tsx` directly rather than `pnpm seed`.
+
+Verified: deploying via CI ran `node_modules/.bin/payload migrate` on the release machine, machines rolled, and the live site + admin stayed healthy.
 
 ## Why This Works
 
@@ -71,9 +71,9 @@ pnpm 10+ added `verify-deps-before-run`, which checks that `node_modules` matche
 
 ## Prevention
 
-1. **In multi-stage prod images that prune dev deps, set `verify-deps-before-run=false` in `.npmrc`** (pnpm 10+). This is the expected configuration for pruned/prod installs, not a hack.
-2. **Prefer invoking binaries directly over `pnpm <cmd>` in containers** where practical (`node_modules/.bin/next start`, `node_modules/.bin/payload migrate`) — it sidesteps pnpm's pre-run machinery and any implicit install entirely. Combining both (direct binaries + the `.npmrc` flag) is belt-and-suspenders.
-3. **Let CI run the deploy at least once before trusting it.** Manual `fly deploy` from a developer machine can mask container-only failures (permissions, pruned deps, uid). The first clean CI deploy is the real test of the release pipeline.
+1. **Invoke binaries directly over `pnpm <cmd>` in containers** (`node_modules/.bin/next start`, `node_modules/.bin/payload migrate`). This is the deterministic fix — it sidesteps pnpm's pre-run machinery and any implicit install entirely. Do this for the release command, the runtime CMD, and any one-off container commands (seeds, scripts).
+2. **Don't rely on `verify-deps-before-run=false` alone.** In this case the `.npmrc` flag did not reliably suppress the check on the Fly release machine (it worked once, then failed on an identical image). Treat it as defense-in-depth, not the fix.
+3. **Let CI run the deploy at least once, twice ideally, before trusting it.** Manual `fly deploy` from a dev machine — and even a single green CI run — can mask an intermittent container-only failure (permissions, pruned deps, uid). This bug passed one CI deploy before failing the next with the same image.
 4. **Match the runtime user to filesystem ownership** — if the image runs as a non-root uid, ensure any path a runtime command might write to (cwd, temp, caches) is writable by that uid, or point those writes elsewhere.
 
 ## Related Issues
