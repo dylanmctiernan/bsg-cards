@@ -50,6 +50,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --chown=nextjs:nodejs public ./public
 COPY --chown=nextjs:nodejs src ./src
 COPY --chown=nextjs:nodejs seed ./seed
+COPY --chown=nextjs:nodejs scripts ./scripts
 COPY --chown=nextjs:nodejs package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc next.config.ts tsconfig.json ./
 
 USER nextjs
