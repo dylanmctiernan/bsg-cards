@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 
 /**
  * Submissions — notes sent through the "Send a note" contact form.
@@ -19,10 +20,10 @@ export const Submissions: CollectionConfig = {
   access: {
     // The public form can create a submission…
     create: () => true,
-    // …but only authenticated users may read / manage them.
-    read: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    // …but only content editors / admins may read / manage them.
+    read: isEditorOrAdmin,
+    update: isEditorOrAdmin,
+    delete: isEditorOrAdmin,
   },
   fields: [
     {

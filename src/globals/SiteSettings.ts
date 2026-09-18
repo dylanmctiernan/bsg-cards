@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 
 /**
  * SiteSettings — all the copy and configuration for the single-page site,
@@ -9,6 +10,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'Site Settings',
   access: {
     read: () => true,
+    update: isEditorOrAdmin,
   },
   fields: [
     {

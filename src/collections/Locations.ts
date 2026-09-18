@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 
 /**
  * Locations — the markets and shops where the cards can be found in person.
@@ -17,6 +18,9 @@ export const Locations: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: isEditorOrAdmin,
+    update: isEditorOrAdmin,
+    delete: isEditorOrAdmin,
   },
   defaultSort: 'order',
   fields: [

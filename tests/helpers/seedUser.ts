@@ -4,6 +4,7 @@ import config from '../../src/payload.config.js'
 export const testUser = {
   email: 'dev@payloadcms.com',
   password: 'test',
+  roles: ['admin'] as ('admin' | 'editor')[],
 }
 
 /**
@@ -22,10 +23,11 @@ export async function seedTestUser(): Promise<void> {
     },
   })
 
-  // Create fresh test user
+  // Create fresh test user (seedBootstrap bypasses the no-signups hook).
   await payload.create({
     collection: 'users',
     data: testUser,
+    context: { seedBootstrap: true },
   })
 }
 

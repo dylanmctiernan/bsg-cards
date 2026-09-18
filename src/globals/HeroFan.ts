@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 
 /**
  * Hero Fan — the fanned cards on the homepage, managed as its own setting and
@@ -11,6 +12,7 @@ export const HeroFan: GlobalConfig = {
   label: 'Homepage Fan',
   access: {
     read: () => true,
+    update: isEditorOrAdmin,
   },
   fields: [
     {

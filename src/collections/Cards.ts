@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isEditorOrAdmin } from '../access/roles'
 
 const slugify = (v: string) =>
   v
@@ -24,6 +25,9 @@ export const Cards: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: isEditorOrAdmin,
+    update: isEditorOrAdmin,
+    delete: isEditorOrAdmin,
   },
   defaultSort: 'order',
   hooks: {

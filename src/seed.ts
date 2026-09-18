@@ -168,7 +168,7 @@ async function seed() {
     if (adminEmail && password) {
       await payload.create({
         collection: 'users',
-        data: { email: adminEmail, password },
+        data: { email: adminEmail, password, roles: ['admin'] },
         context: { seedBootstrap: true },
       })
       console.log(`Created admin user ${adminEmail}`)
