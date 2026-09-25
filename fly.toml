@@ -1,7 +1,7 @@
 # Fly.io config for BsG Cards (Payload + Next.js).
 # First-time setup + the full secrets list: see DEPLOY.md.
 
-app = 'bsg-cards'
+app = 'softbricks-apps-bsg-cards'
 primary_region = 'yyz' # Toronto — closest to Kingston, ON
 
 [deploy]

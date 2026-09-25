@@ -7,7 +7,7 @@ provisioned separately — the app only sees connection strings.
 ## One-time setup
 
 ```sh
-fly apps create bsg-cards
+fly apps create softbricks-apps-bsg-cards
 
 # Secrets — the app reads these at runtime:
 fly secrets set \
@@ -17,7 +17,7 @@ fly secrets set \
   S3_ENDPOINT='https://...' \
   S3_ACCESS_KEY_ID='...' \
   S3_SECRET_ACCESS_KEY='...' \
-  SERVER_URL='https://bsg-cards.fly.dev' \
+  SERVER_URL='https://softbricks-apps-bsg-cards.fly.dev' \
   ADMIN_EMAIL='donna@example.com' \
   ADMIN_PASSWORD='a-long-random-password'
 ```
